@@ -60,15 +60,24 @@ final class MenuBarManager {
         // we can't read positions, ALLOW the collapse rather than dead-locking
         // the chevron (the only failure this guards — a ⌘-dragged-left chevron —
         // is rare, and expand() always works to recover).
-        guard let chevronX = btnExpandCollapse?.button?.window?.frame.origin.x,
-              let separateX = btnSeparate?.button?.window?.frame.origin.x else {
+        // macOS 27 backs every status item with a full-menu-bar-wide window, so
+        // window.frame.origin.x is identical for all items. Use the button's
+        // own on-screen rect instead (equals the old value on earlier macOS).
+        guard let chevronX = Self.screenMinX(btnExpandCollapse?.button),
+              let separateX = Self.screenMinX(btnSeparate?.button) else {
             return true
         }
+        Self.log.info("order check chevronX=\(chevronX, privacy: .public) separateX=\(separateX, privacy: .public)")
         if NSApp.userInterfaceLayoutDirection == .rightToLeft {
             return chevronX <= separateX
         } else {
             return chevronX >= separateX
         }
+    }
+
+    private static func screenMinX(_ button: NSStatusBarButton?) -> CGFloat? {
+        guard let button, let window = button.window else { return nil }
+        return window.convertToScreen(button.convert(button.bounds, to: nil)).minX
     }
 
     /// Whether the menu bar is currently collapsed (icons hidden).
