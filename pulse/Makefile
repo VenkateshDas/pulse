@@ -13,26 +13,33 @@ FIX_DIR := $(HOME)/.local/swiftpm-fix
 FW := $(CLT)/Library/Developer/Frameworks
 TESTLIB := $(CLT)/Library/Developer/usr/lib
 
-SWIFT := SWIFTPM_CUSTOM_LIBS_DIR=$(FIX_DIR) swift
+# CLT 27 SDK ships SwiftUI's @State as a macro with no plugin in CLT -> build
+# fails. Pin the 26.5 SDK when present (binary still runs on macOS 27).
+OLD_SDK := $(CLT)/SDKs/MacOSX26.5.sdk
+SDKENV := $(if $(wildcard $(OLD_SDK)),SDKROOT=$(OLD_SDK),)
+
+SWIFT := $(SDKENV) SWIFTPM_CUSTOM_LIBS_DIR=$(FIX_DIR) swift
+# Default swiftbuild engine fails on CLT 27 ("parsing property list").
+BS := --build-system native
 TEST_FLAGS := -Xswiftc -F$(FW) -Xlinker -F$(FW) \
 	-Xlinker -rpath -Xlinker $(FW) -Xlinker -rpath -Xlinker $(TESTLIB)
 
 .PHONY: build test run release bundle dev-cert sign notarize dmg beta-release clean fix-toolchain
 
 build: fix-toolchain
-	$(SWIFT) build
+	$(SWIFT) build $(BS)
 
 test: fix-toolchain
-	$(SWIFT) test $(TEST_FLAGS)
+	$(SWIFT) test $(BS) $(TEST_FLAGS)
 
 run: fix-toolchain
-	$(SWIFT) run Pulse
+	$(SWIFT) run $(BS) Pulse
 
 release: fix-toolchain
-	$(SWIFT) build -c release
+	$(SWIFT) build $(BS) -c release
 
 bundle: release
-	scripts/bundle.sh
+	SDKROOT=$(OLD_SDK) SWIFTPM_CUSTOM_LIBS_DIR=$(FIX_DIR) scripts/bundle.sh
 
 # One-time: create a stable self-signed code-signing identity so local builds
 # keep their TCC grants (Full Disk Access / App Management) across rebuilds.
@@ -92,7 +99,7 @@ cli: fix-toolchain
 	install -m 755 .build/debug/pulse-cli dist/cli/pulse
 
 install-cli: fix-toolchain
-	$(SWIFT) build -c release --product pulse-cli
+	$(SWIFT) build $(BS) -c release --product pulse-cli
 	install -d "$(DESTDIR)$(PREFIX)/bin"
 	install -m 755 .build/release/pulse-cli "$(DESTDIR)$(PREFIX)/bin/pulse"
 

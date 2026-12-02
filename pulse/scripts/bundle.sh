@@ -26,10 +26,10 @@ fi
 ARCH_FLAGS=""
 for a in ${PULSE_ARCHS:-}; do ARCH_FLAGS="$ARCH_FLAGS --arch $a"; done
 # shellcheck disable=SC2086
-swift build -c release $ARCH_FLAGS
+swift build --build-system native -c release $ARCH_FLAGS
 # Bundle the native CLI for terminal workflows.
 # shellcheck disable=SC2086
-swift build -c release --product pulse-cli $ARCH_FLAGS
+swift build --build-system native -c release --product pulse-cli $ARCH_FLAGS
 
 # Multi-arch SwiftPM emits to .build/apple/Products/Release; a plain native
 # build lands in .build/release. Pick whichever exists.
