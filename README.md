@@ -1,54 +1,43 @@
 <div align="center">
 
-<img src="pulse/Sources/Pulse/Resources/Logo.png" width="120" alt="Pulse logo" />
+<img src="assets/logo-readme.png" width="112" alt="Pulse logo" />
 
 **Native macOS system monitor — CPU, memory, disk, network & battery in one menu bar app.**
 
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-blue?logo=apple&logoColor=white)](https://github.com/VenkateshDas/pulse/releases)
 [![Swift 6](https://img.shields.io/badge/Swift-6-orange?logo=swift&logoColor=white)](https://swift.org)
-[![Release](https://img.shields.io/github/v/release/VenkateshDas/pulse?include_prereleases&label=release)](https://github.com/VenkateshDas/pulse/releases/latest)
+[![Release](https://img.shields.io/github/v/release/VenkateshDas/pulse?label=release)](https://github.com/VenkateshDas/pulse/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [**Website**](https://venkateshdas.github.io/pulse/) · [**Download for Mac →**](https://github.com/VenkateshDas/pulse/releases/latest)
+
+<br />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="landing/assets/pulse-demo-home-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="landing/assets/pulse-demo-home-light.svg" />
+  <img src="landing/assets/pulse-demo-home-dark.svg" width="820" alt="Pulse Home interface preview (sample demo data)" />
+</picture>
 
 </div>
 
 ---
 
 > [!WARNING]
-> **Work in progress.** Pulse is under active development — expect rough edges, bugs, and breaking changes. Things may be glitchy. Feedback welcome.
+> **Work in progress.** Pulse is under active development — expect rough edges, bugs, and breaking changes. Feedback welcome.
 
-> **Beta note:** Pulse is ad-hoc signed, no notarization or signing secrets configured yet. Releases are unsigned DMGs — Gatekeeper blocks them on other Macs (see Install below).
+> **Beta note:** Pulse is ad-hoc signed, with no notarization or signing secrets configured yet. Releases are unsigned DMGs — Gatekeeper blocks them on other Macs (see Install below).
 
 ---
 
 ## Features
 
-- **Simple / Pro display mode** — Simple leads with plain-language verdicts and gates jargon (load average, per-core splits, process tables) behind an explicit "show details" tap; Pro shows the full instrument panel. Switch anytime in Settings; a sensible default is picked based on whether you've already been through onboarding.
-- **Diagnosis verdict** — one line telling you what's wrong and who's to blame ("Chrome high CPU"), with a tap-through to the culprit process. Shown on the Dashboard, in the menu-bar HUD, and logged to history.
-- **Health score** — a single 0–100 score (CPU, memory, disk, thermal) with a per-factor "what's costing you" breakdown.
-- **Menu bar HUD** — live score + verdict, CPU/memory/disk/battery vitals at a glance, and a brief action-icon flash (e.g. trash, sync, sun) when a hotkey or popover button fires — feedback even when the popover is closed.
-- **Configurable menu-bar stats** — pick any combination of CPU %, memory %, CPU temperature, and battery % to show next to the Pulse icon (Settings → Menu Bar). Rendered as a single native template image, so it stays one crisp button that adapts to light/dark menu bars and never jiggles as values change.
-- **Battery drain attribution** — a 7-day "Top Energy Consumers" rollup on the Health page showing which apps actually ate your battery, weighted by each unplugged session's charge drop — plus per-session app energy shares underneath.
-- **Global keyboard shortcuts** — 5 hotkeys dispatch straight to the same actions the popover buttons use: run Optimize, empty Trash (with confirmation), toggle brightness sync, toggle Keep Awake, toggle the menu-bar chevron/auto-hide. Configurable in Settings.
-- **Dashboard** — real-time charts, per-core CPU heatmap, top processes by CPU/memory.
-- **Theme presets** — four built-in palettes (Precision, Midnight, Contrast, Slate) applied app-wide across the Command Center and popover, picked in Settings.
-- **Disk** — one unified view with sub-tabs:
-  - **Map** — treemap of disk usage.
-  - **Hidden Space** — surfaces big, easy-to-forget locations (iOS backups, Xcode DerivedData/simulators, Docker/OrbStack, dev caches, Downloads >90 days), flagged 👀 real-data vs cleanable.
-  - **Reclaim** — safety-graded scan for reclaimable space (caches, venvs, `node_modules`).
-  - **Growth** — per-folder daily disk growth, no baseline snapshot required — shows where your free space actually went.
-  - **"Can I delete this?"** — evidence-based verdict on a file or folder before you remove it: checks whether anything currently has it open or references it, so it stops flagging live data as safe to delete.
-  - **Trash** — review and empty.
-  - **Optimize** — safe maintenance tasks (QuickLook/DNS/Launch Services), admin tasks via a macOS password prompt (`purge`, network flush, Spotlight reindex), and a "we refuse these 5 risky ops" trust panel.
-- **App Uninstaller** — drag an app (or pick from the list); Pulse finds leftover files, grades every match by confidence (exact bundle-ID = safe, vendor/name = careful, weak name = review-only), trashes the app, and shows a receipt. **Orphan scan** finds debris from apps already deleted — including launch agents/daemons that load a now-missing binary.
-- **Process watch** — alerts only when a process stays hot for a sustained window (no momentary-spike false alarms), with a searchable anomaly history.
-- **Network Health** — Real-time Wi-Fi insights (SSID, channel, band, signal quality score) and automated network speed tests to instantly diagnose slow connections.
-- **Displays (Brightness)** — Control built-in and external monitors from one place. Physical brightness keys are routed through Pulse to control whatever screen your cursor is on. If a monitor won't go dark enough, the sub-zero dimming feature picks up where the hardware stops.
-- **Timeline** — daily health journal: disk growth, battery sessions, and sustained-CPU anomalies, with daily disk growth attributed to the folders that caused it.
-- **Dev Mode** — process-level sampler with µs-resolution CPU accounting.
-- **Reversible by default** — every removal (Smart Clean, Reclaim, Optimize, Uninstall, orphans, Empty Trash hotkey) goes to the Trash, not `rm`, and is logged to a 30-day **Undo history** you can restore from one tap. The journal lives in `~/Library/Application Support/Pulse/`.
-- **Low overhead** — ~0.1% CPU while sampling every 2 s; one shared loop feeds every view, so opening more panes adds no samplers. RSS sits around ~110–120 MB — the SwiftUI/AppKit/Charts framework baseline, not Pulse's own data (a few hundred KB of capped ring buffers).
+- **Monitoring & Diagnosis:** One-line diagnosis verdict identifying culprit processes ("Chrome high CPU"), 0–100 Health Score (CPU, memory, disk, thermal), configurable native menu-bar stats (CPU %, memory %, temp, battery %), per-core CPU heatmap, **Simple / Pro** display modes, and 4 built-in theme presets (Precision, Midnight, Contrast, Slate).
+- **Storage & Safe Cleanup:** Unified Disk view with treemap **Map**, **Hidden Space** discovery (Xcode DerivedData/simulators, Docker/OrbStack, dev caches, old Downloads), safety-graded **Reclaim**, per-folder daily **Growth** tracking, **"Can I delete this?"** live-handle verdicts, **Trash**, and **Optimize** (including a "we refuse these 5 risky ops" trust panel).
+- **App Uninstaller & Orphans:** Drag-and-drop leftover detection graded by confidence (bundle-ID, vendor/name, review-only), receipt summary, and orphan scanning for launch agents/daemons pointing to missing binaries.
+- **Battery, Network & Displays:** 7-day weighted "Top Energy Consumers" attribution per unplugged session, real-time Wi-Fi health & speed tests (SSID, channel, band, signal score), and unified built-in/external monitor brightness routing with sub-zero dimming.
+- **Timeline & Dev Mode:** Daily health journal (disk growth, battery sessions, sustained-CPU anomalies — no momentary-spike noise) plus a process-level Dev Mode sampler with µs-resolution CPU accounting.
+- **Safety & Low Overhead:** Reversible by default — all removals go to Trash with a 30-day **Undo history** (`~/Library/Application Support/Pulse/`), 5 configurable global hotkeys, and a single shared sampling loop (~0.1% CPU, ~110–120 MB RSS).
 
 ## Install
 
@@ -91,10 +80,6 @@ open dist/Pulse.app
 ```
 
 ## Architecture
-
-<!-- <div align="center">
-  <img src="assets/pulse_architecture.png" width="700" alt="Pulse Architecture Infographic" />
-</div> -->
 
 | Module | Role |
 |--------|------|
